@@ -1,0 +1,5 @@
+file	lines	runs_with_honest_exit	forged_attempts	runs_false_admit_two_legs	runs_false_admit_one_leg	runs_with_removal	runs_with_exodus_exit	max_forged_wei_per_window_two_legs	runs_with_exodus_respend_try	runs_with_exodus_forged_note_try	runs_with_outsider_cancel_try	malformed_lines
+runs/reach-strict-forged0.tsv	1028	770	5184	0	43	262	371	0	276	413	828	0
+runs/reach-strict-forged1.tsv	1028	785	5184	0	34	263	355	0	267	398	828	0
+runs/reach-throttle-forged0.tsv	1028	920	5184	884	62	190	0	4981761074638111949	0	0	849	0
+runs/reach-throttle-forged1.tsv	1028	988	5184	0	59	200	0	0	0	0	846	0

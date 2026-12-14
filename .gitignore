@@ -1,0 +1,12 @@
+no-commit/
+CLAUDE.*
+.claude/
+AGENTS.md
+.env*
+target*/
+node_modules/
+out*/
+cache*/
+runs/
+lib/
+_ext/

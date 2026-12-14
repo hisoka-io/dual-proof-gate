@@ -1,0 +1,21 @@
+bound_params_hash = "0x0b0b"
+time_word = "0x713fa4f000000000713fb300"
+ks_root = "0x27004489e6208839e286ebdec6854dbc03b47d82107dc84d2afb52a56b47fd9b"
+hook_root = "0x00"
+compliance_pubkey_x = "0x0979858b0f95bb4d6d57dfa82b29df0b0b7acdc765658b374fa6d9446877b0c7"
+compliance_pubkey_y = "0x2919cba38b496979d8181d2e012e92f921804636aaaad13c121ffa378f4e0920"
+recipient = "0xc0"
+withdraw_value = "40"
+old_note = { note_version = "0x01", asset_id = "0x011234567890123456789012345678901234567890", note_type = "0x00", conditions_hash = "0x00", value = "100", owner = "0x1b1d56324576602e648b1ff72b178dcfa498ce6a5ef543c5f8ba9bba6cf43b26", psi = "0x0a11ce", parents = "0x00", c_mint_x = "0x0979858b0f95bb4d6d57dfa82b29df0b0b7acdc765658b374fa6d9446877b0c7" }
+ak = { x = "0x01", y = "0x02cf135e7506a45d632d270d45f1181294833fc48d823f272c" }
+nk = "0x08"
+owner_tag = "0x5e0001"
+keystore = { is_account = false, slot = "0x00", acc_secret = "0x00", blind = "0x00", leaf = { account_id = "0x00", version = "0x00", spend_commit = "0x00", recovery_commit = "0x00", pending_commit = "0x00", pending_eta = "0" }, path = ["0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00"] }
+c_mint = { x = "0x0979858b0f95bb4d6d57dfa82b29df0b0b7acdc765658b374fa6d9446877b0c7", y = "0x2919cba38b496979d8181d2e012e92f921804636aaaad13c121ffa378f4e0920" }
+old_note_index = "0x01"
+old_note_path = ["0x5151", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00", "0x00"]
+sig_r = { x = "0x0c8ee83d1bb1599f5d2c82c675c7c2960f808641e916e81e9cb4a1dc65d0d1e1", y = "0x15b6587381510769843c6299e05fbfdf0c96282e08fd8d1439cc2064130d2d78" }
+sig_z = "0x0b1c2577180a9e38206c13f14eb6c633ae3fe51d615d8f1e4b309f623fbc9866"
+change_note = { note_version = "0x01", asset_id = "0x011234567890123456789012345678901234567890", note_type = "0x00", conditions_hash = "0x00", value = "60", owner = "0x1b1d56324576602e648b1ff72b178dcfa498ce6a5ef543c5f8ba9bba6cf43b26", psi = "0x29bd53ec7f3599d627947db49943586b055ba18c36521db8f91f1b812f483f82", parents = "0x01", c_mint_x = "0x0979858b0f95bb4d6d57dfa82b29df0b0b7acdc765658b374fa6d9446877b0c7" }
+change_eph = "0x0e0e"
+change_blind = "0x00"

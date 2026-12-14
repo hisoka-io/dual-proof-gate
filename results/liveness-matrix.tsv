@@ -1,0 +1,25 @@
+policy	scenario	restore_hours	honest_wei_first_window	forged_wei_first_window
+removal-only, 7 d notice	leg 0 refuses honest proofs	168	0	0
+removal-only, 7 d notice	leg 1 refuses honest proofs	168	0	0
+removal-only, 7 d notice	leg 0 accepts forgeries	n/a	10000000000000000000	0
+removal-only, 7 d notice	leg 1 accepts forgeries	n/a	10000000000000000000	0
+tacit-like, protected leg 0, exodus	leg 0 refuses honest proofs	721	0	0
+tacit-like, protected leg 0, exodus	leg 1 refuses honest proofs	168	0	0
+tacit-like, protected leg 0, exodus	leg 0 accepts forgeries	n/a	10000000000000000000	0
+tacit-like, protected leg 0, exodus	leg 1 accepts forgeries	n/a	10000000000000000000	0
+tacit-like, leg 0 drops when stuck 8 d	leg 0 refuses honest proofs	192	0	0
+tacit-like, leg 0 drops when stuck 8 d	leg 1 refuses honest proofs	168	0	0
+tacit-like, leg 0 drops when stuck 8 d	leg 0 accepts forgeries	n/a	10000000000000000000	0
+tacit-like, leg 0 drops when stuck 8 d	leg 1 accepts forgeries	n/a	10000000000000000000	0
+zksync-like, leg 0 required, no delay	leg 0 refuses honest proofs	none within 60 d	0	0
+zksync-like, leg 0 required, no delay	leg 1 refuses honest proofs	0	0	0
+zksync-like, leg 0 required, no delay	leg 0 accepts forgeries	n/a	10000000000000000000	0
+zksync-like, leg 0 required, no delay	leg 1 accepts forgeries	n/a	10000000000000000000	0
+howl-like, T = P/20, 7 d delay	leg 0 refuses honest proofs	168	0	0
+howl-like, T = P/20, 7 d delay	leg 1 refuses honest proofs	168	5000000000000000000	0
+howl-like, T = P/20, 7 d delay	leg 0 accepts forgeries	n/a	10000000000000000000	5000000000000000000
+howl-like, T = P/20, 7 d delay	leg 1 accepts forgeries	n/a	10000000000000000000	0
+howl-like, T = 2%, 1 h delay	leg 0 refuses honest proofs	1	0	0
+howl-like, T = 2%, 1 h delay	leg 1 refuses honest proofs	1	2000000000000000000	0
+howl-like, T = 2%, 1 h delay	leg 0 accepts forgeries	n/a	10000000000000000000	2000000000000000000
+howl-like, T = 2%, 1 h delay	leg 1 accepts forgeries	n/a	10000000000000000000	0
