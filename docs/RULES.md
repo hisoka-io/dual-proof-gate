@@ -62,7 +62,7 @@ other leg's zero knowledge is, so the pool's privacy is that of its weakest leg.
 | Leg | Zero knowledge | Source (READ) |
 |---|---|---|
 | UltraHonk, bb 5.3.0 target `evm` | yes: "evm: Ethereum/Solidity (keccak, ZK)"; the non-ZK target is `evm-no-zk` | `bb prove --help` |
-| Spartan + WHIR, howl-whir-evm profile | yes: zero-knowledge witness commitment with a blinding commitment | howl-whir-evm README and RESULTS |
+| Spartan + WHIR, howl-whir-evm profile | yes: zero-knowledge witness commitment with a blinding commitment | howl-whir-evm [README](https://github.com/hisoka-io/howl-research/blob/f4122d2d7a7af3e5b0eb4f204768ccb4ebc98445/howl-whir-evm/README.md#L46-L51) and [RESULTS](https://github.com/hisoka-io/howl-research/blob/f4122d2d7a7af3e5b0eb4f204768ccb4ebc98445/howl-whir-evm/RESULTS.md#L9) at `f4122d2` |
 | Groth16 on BLS12-381, nbls | yes: each proof draws fresh randomness (`Groth16::<Bls12_381>::prove(pk, Circ(r), &mut OsRng)`) | noir-groth16-bls12-381 [`nbls/src/groth.rs`](https://github.com/hisoka-io/noir-groth16-bls12-381/blob/acee1e77ba37ffa7e26e27d06a882894ace4e2a6/nbls/src/groth.rs#L57) |
 
 A `DIGEST` leg sees only the digest as public input; its witness still holds the exit's private data, so the same rule

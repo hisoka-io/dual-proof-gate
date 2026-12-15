@@ -9,7 +9,7 @@ REPRODUCE.md; `scripts/reproduce.sh` regenerates every forge table and compares 
 Method: one read-only `eth_simulateV1` call per network, validation on, one transaction per simulated block from one
 sender, the same 16 transactions (`runs/sim/calls.txt`, written by `forge script script/ExportSim.s.sol`):
 
-- Sepolia, Glamsterdam rules: chain id 11155111, block 12,330,097, 2026-12-13T16:08:40Z,
+- Sepolia, Glamsterdam rules: chain id 11155111, block 12,340,376, 2026-12-15T04:02:27Z,
   `https://rpc.sepolia.ethpandaops.io`, transaction gas limit 60M (state gas may exceed EIP-7825's 2^24 there). Sepolia
   runs Glamsterdam since 2026-10-06 13:53:36 UTC (READ: EIP-7773 at ethereum/EIPs `3af21509`, `eip-7773.md` line 69).
   Two values measured here confirm it on their own: the base cost (the two direct verifier calls, `ultrahonk-alone`
@@ -20,14 +20,14 @@ sender, the same 16 transactions (`runs/sim/calls.txt`, written by `forge script
   makes two cold calls, one into each leg's verifier, so 6,000 - 2 x 400 = 5,200. A direct verifier call touches no
   other account (the transaction's target is warm from the start). The WHIR rows and the creates differ by other
   amounts: calldata pricing, EIP-8037 state gas, and the floor.
-- Mainnet, Osaka rules: chain id 1, block 26,622,491, 2026-12-13T16:20:05Z, `https://eth.drpc.org`, transaction gas
+- Mainnet, Osaka rules: chain id 1, block 26,633,178, 2026-12-15T04:02:33Z, `https://eth.drpc.org`, transaction gas
   limit 2^24 (EIP-7825).
 
 State overrides: the WHIR matrix data contracts and Howl's UltraHonk withdraw verifier runtime. Both WHIR verifiers,
 the Groth16 verifier and both gates are created by simulated transactions, so each network's code rules apply.
-Requests, responses, labels and summaries: `results/sim/20261213T1608Z-sepolia/` and
-`results/sim/20261213T1620Z-mainnet/`. Offline check: `scripts/reproduce.sh` exports the 16 transactions again
-(`forge script script/ExportSim.s.sol`, `runs/sim/calls.txt` sha256 `0f218b78...b7df`), then `scripts/simulate.py
+Requests, responses, labels and summaries: `results/sim/20261215T0402Z-sepolia/` and
+`results/sim/20261215T0402Z-mainnet/`. Offline check: `scripts/reproduce.sh` exports the 16 transactions again
+(`forge script script/ExportSim.s.sol`, `runs/sim/calls.txt` sha256 `41458a37...6c5b`), then `scripts/simulate.py
 --check <dir>` rebuilds each summary from its saved response, checks that the saved request carries those exported
 transactions (16 of 16 equal per network; the check fails when the export is missing), that the honest calls succeed
 and return 1, and that each flipped call reverts with the expected `LegRejected` index (16 of 16 per network, 0
@@ -35,10 +35,10 @@ problems).
 
 | Transaction | Sepolia, Glamsterdam | Mainnet, Osaka | Result |
 |---|---:|---:|---|
-| WHIR `open` (proof in calldata, 115,172 B) | 12,987,685 | 12,811,045 | ok |
-| WHIR matrix stage 1 | 15,725,139 | 15,625,819 | ok |
-| WHIR matrix stage 2 | 16,410,486 | 16,392,686 | ok |
-| WHIR matrix stage 3 (record done) | 5,288,355 | 5,273,355 | ok |
+| WHIR `open` (proof in calldata, 116,868 B) | 13,091,141 | 12,914,501 | ok |
+| WHIR matrix stage 1 | 15,725,079 | 15,625,759 | ok |
+| WHIR matrix stage 2 | 16,410,426 | 16,392,626 | ok |
+| WHIR matrix stage 3 (record done) | 5,288,295 | 5,273,295 | ok |
 | UltraHonk `verify` alone (8,708 B calldata) | 818,175 | 824,175 | returns 1 |
 | Groth16/BLS12-381 `verify` alone (1,220 B) | 349,433 | 355,433 | returns 1 |
 | WHIR record read alone (740 B) | 62,360 | 41,990 | returns 1 |
@@ -46,16 +46,16 @@ problems).
 | Gate, the same with word 9 flipped | 584,600 | 349,400 | reverts `LegRejected(0)` |
 | **Gate, UltraHonk + Groth16, 36-word statement (two views)** (9,956 B) | **1,176,088** | **1,181,288** | ok |
 | Gate, the same with word 27 (a Groth16 word) flipped | 1,175,266 | 1,180,466 | reverts `LegRejected(1)` |
-| Create: WHIR openings contract | 36,520,569 | 5,113,209 | ok |
-| Create: WHIR staged verifier | 22,355,248 | 3,253,748 | ok |
+| Create: WHIR openings contract | 36,576,206 | 5,120,960 | ok |
+| Create: WHIR staged verifier | 22,355,236 | 3,253,736 | ok |
 | Create: Groth16 verifier | 6,193,847 | 890,091 | ok |
 | Create: gate with two legs (5,526 B runtime) | 8,917,675 | 1,323,437 | ok |
 
 DERIVED from the table:
 
-- Dual-verified withdraw, UltraHonk + WHIR, 5 transactions: 12,987,685 + 15,725,139 + 16,410,486 + 5,288,355 +
-  846,204 = **51,257,869** (Glamsterdam); 12,811,045 + 15,625,819 + 16,392,686 + 5,273,355 + 851,404 =
-  **50,954,309** (Osaka). The four WHIR transactions are 98.3% of either total.
+- Dual-verified withdraw, UltraHonk + WHIR, 5 transactions: 13,091,141 + 15,725,079 + 16,410,426 + 5,288,295 +
+  846,204 = **51,361,145** (Glamsterdam); 12,914,501 + 15,625,759 + 16,392,626 + 5,273,295 + 851,404 =
+  **51,057,585** (Osaka). The four WHIR transactions are 98.3% of either total.
 - UltraHonk + Groth16 in one gate transaction: 1,176,088 (Glamsterdam), 1,181,288 (Osaka). The same two verifiers as
   two direct transactions: 818,175 + 349,433 = 1,167,608 (Glamsterdam), so the gate costs 8,480 more than two direct
   calls (its digest, statement copy and calls, net of one transaction base and the shared calldata).
@@ -68,7 +68,7 @@ DERIVED from the table:
   section 2). The other honest rows run above their floors (for example the two-view gate: floor 9,956 x 64 + 15,000
   = 652,184, measured 1,176,088).
 - Creates are one-off. Under Glamsterdam a contract's code is billed as EIP-8037 state gas, so each create costs about
-  6.7 to 7.1 times its Osaka value here (DERIVED: 36,520,569 / 5,113,209 = 7.14; 8,917,675 / 1,323,437 = 6.74).
+  6.7 to 7.1 times its Osaka value here (DERIVED: 36,576,206 / 5,120,960 = 7.14; 8,917,675 / 1,323,437 = 6.74).
 
 Scope: verifier and gate calls only. A pool's own writes (nullifiers, tree, payout) come on top; eth-verifier-costs
 measures them for Howl's withdraw (READ: +195,840 state gas for its 2 new slots under Glamsterdam, warm pool,
@@ -86,16 +86,16 @@ test transaction.
 |---|---:|
 | UltraHonk `verify` alone | 671,666 |
 | Groth16 `verify` alone | 324,862 |
-| WHIR open + 3 matrix stages (4 calls) | 52,216,309 |
+| WHIR open + 3 matrix stages (4 calls) | 52,368,273 |
 | WHIR record read alone (warm) | 3,861 |
 | Gate check, UltraHonk + WHIR record | 685,412 |
 | Gate check, UltraHonk + Groth16 (36 words) | 1,007,192 |
 | Gate check, UltraHonk + WHIR record + Groth16 (36 words, three legs) | 1,011,402 |
 
 DERIVED: the gate check over UltraHonk + Groth16 is 1,007,192 - (671,666 + 324,862) = 10,664 above the two verifiers
-alone. The forge WHIR total differs from Sepolia's 50.41M because forge packs the calls in one transaction context and
-counts no intrinsic gas; howl-whir-evm reports 51,587,116 for its own forge packing (READ, companion repository,
-context only).
+alone. The forge WHIR total differs from Sepolia's 50.51M because forge packs the calls in one transaction context and
+counts no intrinsic gas; howl-whir-evm reports 51,606,345 for its own forge packing of one fresh withdraw proof (READ,
+[`RESULTS.md` section 3, line 140](https://github.com/hisoka-io/howl-research/blob/f4122d2d7a7af3e5b0eb4f204768ccb4ebc98445/howl-whir-evm/RESULTS.md#L140) at `f4122d2`, context only).
 
 ## 3. The legs and their statement (MEASURED unless tagged)
 
@@ -106,9 +106,13 @@ context only).
   `prove -t evm`, on the witness `fixtures/legs/ultrahonk-withdraw/Prover.toml`. bb writes the same VK hash. Re-proved
   from a fresh fetch by `scripts/prove-ultrahonk.sh`: VK hash and 18 public inputs equal the fixtures, and every
   real-leg test passes on the fresh proof (5 of 5).
-- WHIR: howl-whir-evm (development commit `a261c74`; the fixture is pinned by sha256 in `fixtures/SHA256SUMS`), its
-  `export_sim` run on a copy of that commit (`FOUNDRY_PROFILE=sized`,
-  `TX_MARGIN=300000`). The export's 18 public words equal the UltraHonk proof's 18 words, word for word (18 of 18).
+- WHIR: [howl-whir-evm](https://github.com/hisoka-io/howl-research/tree/f4122d2d7a7af3e5b0eb4f204768ccb4ebc98445/howl-whir-evm) at `f4122d2` (the folder `howl-whir-evm/` of hisoka-io/howl-research; the fixture is
+  pinned by sha256 in `fixtures/SHA256SUMS`): one run of that folder's `scripts/build.sh` (a fresh proof of 116,123 B,
+  13,308 + 102,815) and its `export_sim` test (`FOUNDRY_PROFILE=sized`, `TX_MARGIN=300000`) in a copy of the folder. The
+  staged verifier in the fixture carries the pins of
+  [`generated/withdraw/WithdrawPins.sol`](https://github.com/hisoka-io/howl-research/blob/f4122d2d7a7af3e5b0eb4f204768ccb4ebc98445/howl-whir-evm/sol/src/whir/generated/withdraw/WithdrawPins.sol#L7-L9) (openings code
+  hash `b2839bdf...f619`, matrix digest `475d1628...6d2ed`, protocol id words `e4aa08fc...c9b9` and `dad88304...5255`). The export's 18 public
+  words equal the UltraHonk proof's 18 words, word for word (18 of 18).
 - Groth16: [noir-groth16-bls12-381](https://github.com/hisoka-io/noir-groth16-bls12-381/tree/acee1e77ba37ffa7e26e27d06a882894ace4e2a6) (commit `acee1e7`; files pinned by sha256 in REPRODUCE.md),
   [`sol/src/WithdrawVerifier.sol`](https://github.com/hisoka-io/noir-groth16-bls12-381/blob/acee1e77ba37ffa7e26e27d06a882894ace4e2a6/sol/src/WithdrawVerifier.sol) (compiled here, solc 0.8.30, optimizer
   200, Prague) and [`sol/fixtures/howl_withdraw/proof.json`](https://github.com/hisoka-io/noir-groth16-bls12-381/blob/acee1e77ba37ffa7e26e27d06a882894ace4e2a6/sol/fixtures/howl_withdraw/proof.json). Its verifying key is a development key (READ: [its header](https://github.com/hisoka-io/noir-groth16-bls12-381/blob/acee1e77ba37ffa7e26e27d06a882894ace4e2a6/sol/src/WithdrawVerifier.sol#L5),

@@ -55,11 +55,11 @@ the recorded passing runs; the longer runs shared the machine with other jobs.
 forge script script/ExportSim.s.sol                                       # writes runs/sim/calls.txt
 python3 -I scripts/simulate.py --rpc https://rpc.sepolia.ethpandaops.io --out runs/sim-sepolia
 SIM_GAS=16777216 python3 -I scripts/simulate.py --rpc https://eth.drpc.org --out runs/sim-mainnet
-python3 -I scripts/simulate.py --check results/sim/20261213T1608Z-sepolia  # offline: saved response and runs/sim/calls.txt
+python3 -I scripts/simulate.py --check results/sim/20261215T0402Z-sepolia  # offline: saved response and runs/sim/calls.txt
 ```
 
-One `eth_simulateV1` call each; nothing is signed or sent. The request is about 1.6 MB (1,579,147 B as sent for the
-saved Sepolia run); on 2026-12-13 the two endpoints above accepted it (publicnode's Sepolia and Hoodi endpoints
+One `eth_simulateV1` call each; nothing is signed or sent. The request is about 1.6 MB (1,582,611 B as sent for the
+saved Sepolia run); on 2026-12-15 the two endpoints above accepted it (publicnode's Sepolia and Hoodi endpoints
 answered HTTP 503 to the 1.6 MB replay requests of eth-verifier-costs,
 [`REPRODUCE.md`](https://github.com/hisoka-io/eth-verifier-costs/blob/bbcf4ae47ab5f8ac794617bbb913edb48c31648f/REPRODUCE.md)).
 Gas of the verifier calls is deterministic for these inputs; a live chain's base fee does not enter `gasUsed`.
@@ -82,6 +82,6 @@ knowledge); every real-leg test passes on a fresh one.
 |---|---|---|
 | `fixtures/legs/ultrahonk-withdraw/verifier.runtime.hex` | runtime code of Howl's `WithdrawVerifier`, the bb 5.3.0 `--optimized` output for Howl's withdraw at `b17ae056`; its `VK_HASH` equals the withdraw entry of `packages/evm-contracts/contracts/verifiers/vk-hashes.golden.json` at that commit; same bytes as the eth-verifier-costs fixture [`fixtures/howl-ultrahonk/withdraw.runtime.hex`](https://github.com/hisoka-io/eth-verifier-costs/blob/bbcf4ae47ab5f8ac794617bbb913edb48c31648f/fixtures/howl-ultrahonk/withdraw.runtime.hex) at `bbcf4ae` | `7d722673...0971` |
 | `fixtures/legs/ultrahonk-withdraw/proof.hex`, `public_inputs.txt`, `vk_hash.txt` | `bb prove -t evm --write_vk` (bb 5.3.0) on Howl's withdraw at `b17ae056` compiled by nargo 1.0.0 | in `fixtures/SHA256SUMS` |
-| `fixtures/legs/ultrahonk-withdraw/Prover.toml` | the honest withdraw witness from Howl's own Noir test, as written by howl-whir-evm's `scripts/prepare-inputs.sh`; the WHIR export proves the same witness | `cd2c7038...e5f0` |
-| `fixtures/legs/whir-withdraw/{accounts,calls}.txt.gz` | howl-whir-evm (development commit `a261c74`): `FOUNDRY_PROFILE=sized TX_MARGIN=300000 forge test --match-contract '^WithdrawTest$' --match-test export_sim` on a copy of that commit; unpacked sha256 `080ae805...1524` and `5f312fb9...2c54` | in `fixtures/SHA256SUMS` |
+| `fixtures/legs/ultrahonk-withdraw/Prover.toml` | the honest withdraw witness from Howl's own Noir test, as written by howl-whir-evm's [`scripts/prepare-inputs.sh`](https://github.com/hisoka-io/howl-research/blob/f4122d2d7a7af3e5b0eb4f204768ccb4ebc98445/howl-whir-evm/scripts/prepare-inputs.sh) at `f4122d2` (the build's own file has this sha256); the WHIR export proves the same witness | `cd2c7038...e5f0` |
+| `fixtures/legs/whir-withdraw/{accounts,calls}.txt.gz` | [howl-whir-evm](https://github.com/hisoka-io/howl-research/tree/f4122d2d7a7af3e5b0eb4f204768ccb4ebc98445/howl-whir-evm) at `f4122d2` (the folder `howl-whir-evm/` of hisoka-io/howl-research): `bash scripts/build.sh` in a copy of the folder, then `FOUNDRY_PROFILE=sized TX_MARGIN=300000 forge test --match-contract '^WithdrawTest$' --match-test export_sim` in its `sol/`; a rebuild draws a fresh proof, and these files pin the one measured here; unpacked sha256 `080ae805...1524` and `67907367...ae80` | in `fixtures/SHA256SUMS` |
 | `fixtures/legs/groth16-withdraw/WithdrawVerifier.sol`, `proof.json` | [noir-groth16-bls12-381](https://github.com/hisoka-io/noir-groth16-bls12-381/tree/acee1e77ba37ffa7e26e27d06a882894ace4e2a6) (commit `acee1e7`): [`sol/src/WithdrawVerifier.sol`](https://github.com/hisoka-io/noir-groth16-bls12-381/blob/acee1e77ba37ffa7e26e27d06a882894ace4e2a6/sol/src/WithdrawVerifier.sol), [`sol/fixtures/howl_withdraw/proof.json`](https://github.com/hisoka-io/noir-groth16-bls12-381/blob/acee1e77ba37ffa7e26e27d06a882894ace4e2a6/sol/fixtures/howl_withdraw/proof.json) (unchanged copies) | `48531d9f...e453`, `c12ab359...1b1a` |

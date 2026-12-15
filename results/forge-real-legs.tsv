@@ -1,6 +1,6 @@
 ultrahonk verify alone	671666
 groth16 verify alone	324862
-whir open + 3 matrix stages (4 calls)	52216309
+whir open + 3 matrix stages (4 calls)	52368273
 whir record read alone	3861
 gate check, ultrahonk + whir record, 18 shared words	685412
 gate check, ultrahonk + groth16, 36 words (two views)	1007192
