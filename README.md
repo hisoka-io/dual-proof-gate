@@ -17,7 +17,7 @@ exit is the next milestone.
 
 | Result | Value | Tag |
 |---|---|---|
-| One Howl withdraw statement checked by UltraHonk and by staged Spartan + WHIR (the same 18 public words) | 51,361,145 gas over 5 transactions under Glamsterdam (WHIR open and 3 stages 50,514,941, then one gate transaction 846,204); 51,057,585 under Osaka | MEASURED, `eth_simulateV1` on Sepolia and mainnet; DERIVED sum |
+| One Howl withdraw statement checked by UltraHonk and by staged Spartan + WHIR (the same 18 public words) | 51,361,145 gas over 5 transactions under Glamsterdam (WHIR open and 3 stages 50,514,941, then one gate transaction 846,204); 51,057,585 under Osaka | MEASURED, `eth_simulateV1` on Sepolia, Hoodi (equal to Sepolia) and mainnet; DERIVED sum |
 | UltraHonk + Groth16 on BLS12-381 (EIP-2537), both legs in one gate transaction (36-word statement, one view per field; this row measures gas, and linking the two views is the next milestone) | 1,176,088 gas (Glamsterdam), 1,181,288 (Osaka) | MEASURED |
 | The same two verifiers called in two direct transactions | 818,175 + 349,433 = 1,167,608 gas (Glamsterdam) | MEASURED, DERIVED |
 | Gate cost on top of UltraHonk alone when the WHIR record is the second leg | +28,029 gas (Glamsterdam), +27,229 (Osaka) | DERIVED |
@@ -27,8 +27,10 @@ exit is the next milestone.
 | Liveness matrix: 6 policies x 4 faults | 24 of 24 cells match the parameters each policy states: restore time measured in the 12 refusal cells (n/a in the 12 forgery cells, where nothing halts), honest and forged outflow measured in all 24 | MEASURED, forge |
 
 Gas comes from one read-only `eth_simulateV1` call per network: Sepolia (Glamsterdam rules, block 12,340,376) and
-mainnet (Osaka rules, block 26,633,178), both on 2026-12-15, with every verifier and gate created inside the
-simulation; requests and responses are saved in `results/sim/`.
+mainnet (Osaka rules, block 26,633,178), both on 2026-12-15, and Hoodi (Glamsterdam rules, block 4,221,745, 2026-12-16),
+with every verifier and gate created inside the simulation; requests and responses are saved in `results/sim/`. Hoodi
+uses the same gas as Sepolia for all 16 of 16 transactions: both run the same Glamsterdam rules on the same simulated
+state (RESULTS.md section 1).
 
 ## Run it
 

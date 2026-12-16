@@ -33,5 +33,6 @@ probes, +195,840, 51,606,345) are context; each result here stands on the measur
 | Mopro (PSE), zkmopro.org/blog/bn254-post-quantum-migration, 2026-12-11 | n/a | guards for non-upgradeable verifiers: capped value per proof, rate limits, an independent second check, published exit instructions |
 | Taiko multi-proofs (docs.taiko.xyz) and Surge (forum.l2beat.com) | n/a | two-of-three proof rules for rollup state roots |
 | EIP-2537, EIP-2780, EIP-7825, EIP-7976, EIP-8037 (ethereum/EIPs) | CC0-1.0 | BLS12-381 precompiles; base cost, gas cap, calldata floor and state gas used to read the simulated figures |
+| EIP-8037 (ethereum/EIPs at `3af21509`, `eip-8037.md` line 35) | CC0-1.0 | `CPSB` = 1,530, a constant shared by Sepolia and Hoodi, used to read the equal Hoodi and Sepolia create rows, 2026-12-16 |
 | EIP-7773 (ethereum/EIPs at `3af21509`, `eip-7773.md` lines 69 and 70) | CC0-1.0 | Glamsterdam activation: Sepolia 2026-10-06 13:53:36 UTC, Hoodi 2026-12-15 19:12:24 UTC (timestamp 1797361944), 2026-12-14 |
 | EIP-8038 (ethereum/EIPs at `3af21509`, `eip-8038.md` line 45) | CC0-1.0 | `COLD_ACCOUNT_ACCESS` 2,600 to 3,000, used to read the 5,200 base gap of the gate rows, 2026-12-14 |

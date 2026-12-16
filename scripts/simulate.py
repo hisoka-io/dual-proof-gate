@@ -8,14 +8,25 @@ runtime at 0x...A11CE0001, and the sender's balance. Every verifier and gate the
 simulation, so the network's code-size rule applies. Nothing is signed or sent.
 
 Usage:
-  simulate.py --rpc <public keyless RPC> --out <dir>      live: writes request.json.gz, response.json.gz, summary.tsv
+  simulate.py --rpc <public keyless RPC> --out <dir> [--block N] [--probe <RPC>]...
+                                                          live: writes request.json.gz, response.json.gz, summary.tsv;
+                                                          --block pins the run to block N (default: latest); each
+                                                          --probe reads block N on another endpoint and saves the
+                                                          requests and responses in probes.json.gz
+  simulate.py --targets <dir> --rpc <RPC>                 live: reads balance, nonce and code of every address the
+                                                          run's creates deploy to, at the run's block, and saves the
+                                                          requests and responses in DIR/create-targets.json.gz
   simulate.py --check <dir>                               offline: rebuilds summary.tsv from the saved response and
-                                                          compares the saved request with runs/sim/calls.txt (required)
+                                                          compares the saved request with runs/sim/calls.txt (required);
+                                                          a pinned run needs probes from MIN_PROBES distinct endpoints,
+                                                          and a run on a TARGET_CHAINS network needs its create targets
+                                                          read empty
 """
 import argparse
 import gzip
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -25,6 +36,8 @@ SENDER = "0x000000000000000000000000000000000000dEaD"
 UH = "0x0000000000000000000000000000000A11CE0001"
 GAS = int(os.environ.get("SIM_GAS", "60000000"))
 CALLS = "runs/sim/calls.txt"
+MIN_PROBES = 3
+TARGET_CHAINS = (11155111, 560048)
 EXPECT_FAIL = {"gate-uh-whir-flipped": "0x3d2d064c" + "0" * 64, "gate-uh-g16-flipped": "0x3d2d064c" + "0" * 63 + "1"}
 
 
@@ -90,7 +103,107 @@ def write_summary(d, rows, meta):
             f.write(f"{r['label']}\t{r['block']}\t{r['calldataBytes']}\t{r['gasUsed']}\t{r['status']}\t{r['error']}\t{r['errorData']}\n")
 
 
-def live(url, out):
+def block_req(tag):
+    return {"jsonrpc": "2.0", "id": 1, "method": "eth_getBlockByNumber", "params": [tag, False]}
+
+
+def probe(urls, tag):
+    """Reads one block on several endpoints; check() then confirms they agree on its hash and access list hash."""
+    out = []
+    for u in urls:
+        q = block_req(tag)
+        out.append({"rpc": u, "request": q, "response": rpc(u, q["method"], q["params"])})
+    return out
+
+
+def check_probes(d, meta):
+    p = os.path.join(d, "probes.json.gz")
+    if "blockHash" not in meta and not os.path.exists(p):
+        return []
+    if not os.path.exists(p):
+        return [f"pinned run without probes.json.gz (needs {MIN_PROBES} distinct endpoints)"]
+    with gzip.open(p, "rt") as f:
+        probes = json.load(f)
+    problems = [] if meta.get("blockAccessListHash") else ["pinned block carries no blockAccessListHash"]
+    endpoints = {x["rpc"] for x in probes}
+    if len(endpoints) < MIN_PROBES:
+        problems.append(f"probes from {len(endpoints)} distinct endpoints, fewer than {MIN_PROBES}")
+    for x in probes:
+        b = (x["response"] or {}).get("result") or {}
+        where = x["rpc"]
+        if x["request"] != block_req(hex(meta["block"])):
+            problems.append(f"probe {where}: request is not eth_getBlockByNumber of block {meta['block']}")
+        if int(b.get("number", "0x0"), 16) != meta["block"] or b.get("hash") != meta.get("blockHash"):
+            problems.append(f"probe {where}: block number or hash differs from the pinned block")
+        if b.get("blockAccessListHash") != meta.get("blockAccessListHash"):
+            problems.append(f"probe {where}: blockAccessListHash differs from the pinned block's")
+    print(f"probes {d}: {len(endpoints)} distinct endpoints ({len(endpoints - {meta['rpc']})} other than the simulation's) "
+          f"read block {meta['block']} (hash {meta.get('blockHash')}, blockAccessListHash "
+          f"{meta.get('blockAccessListHash')}); {len(problems)} problems")
+    return problems
+
+
+def create_targets(q):
+    """Addresses the run's creates deploy to: the sender's address at each create's nonce."""
+    out = []
+    for b in q["params"][0]["blockStateCalls"]:
+        c = b["calls"][0]
+        if "to" not in c:
+            n = int(c["nonce"], 16)
+            r = subprocess.run(["cast", "compute-address", c["from"], "--nonce", str(n)], capture_output=True,
+                               text=True, check=True)
+            out.append((n, r.stdout.split()[-1].lower()))
+    return out
+
+
+def target_reqs(addr, tag):
+    return [{"jsonrpc": "2.0", "id": 1, "method": m, "params": [addr, tag]}
+            for m in ("eth_getBalance", "eth_getTransactionCount", "eth_getCode")]
+
+
+def read_targets(d, url):
+    with gzip.open(os.path.join(d, "request.json.gz"), "rt") as f:
+        q = json.load(f)
+    tag = hex(q["meta"]["block"])
+    out = []
+    for n, a in create_targets(q):
+        for r in target_reqs(a, tag):
+            out.append({"rpc": url, "nonce": n, "request": r, "response": rpc(url, r["method"], r["params"])})
+    with gzip.open(os.path.join(d, "create-targets.json.gz"), "wt") as f:
+        json.dump(out, f)
+    problems = check_targets(d, q)
+    for p in problems:
+        print("  " + p)
+    return 1 if problems else 0
+
+
+def check_targets(d, q):
+    meta = q["meta"]
+    p = os.path.join(d, "create-targets.json.gz")
+    if not os.path.exists(p):
+        return [f"no create-targets.json.gz (required on chain {meta['chainId']})"] \
+            if meta["chainId"] in TARGET_CHAINS else []
+    with gzip.open(p, "rt") as f:
+        saved = json.load(f)
+    tag = hex(meta["block"])
+    want = [r for _, a in create_targets(q) for r in target_reqs(a, tag)]
+    problems = []
+    if [x["request"] for x in saved] != want:
+        problems.append(f"create-targets.json.gz does not read the {len(want) // 3} create targets at block {meta['block']}")
+    empty = 0
+    for x in saved:
+        res = (x["response"] or {}).get("result")
+        a = x["request"]["params"][0]
+        if res is None or (res != "0x" and int(res, 16) != 0):
+            problems.append(f"create target {a} (nonce {x['nonce']}): {x['request']['method']} is {res}, not empty")
+        else:
+            empty += 1
+    print(f"create targets {d}: {len(want) // 3} addresses at block {meta['block']}, {empty} of {len(saved)} reads "
+          f"empty (balance 0, nonce 0, no code); {len(problems)} problems")
+    return problems
+
+
+def live(url, out, block=None, probes=()):
     os.makedirs(out, exist_ok=True)
     acc = {}
     for ln in open("runs/whir-withdraw/accounts.txt"):
@@ -100,7 +213,7 @@ def live(url, out):
     with open("fixtures/legs/ultrahonk-withdraw/verifier.runtime.hex") as f:
         acc[UH] = {"code": f.read().strip()}
     acc[SENDER] = {"balance": hex(10**24), "nonce": "0x0"}
-    head = rpc(url, "eth_getBlockByNumber", ["latest", False])["result"]
+    head = rpc(url, "eth_getBlockByNumber", [hex(block) if block is not None else "latest", False])["result"]
     chain = int(rpc(url, "eth_chainId", [])["result"], 16)
     base = int(head["baseFeePerGas"], 16)
     blocks, labels = [], []
@@ -120,6 +233,12 @@ def live(url, out):
     tag = hex(int(head["number"], 16))
     meta = {"chainId": chain, "block": int(head["number"], 16), "timestamp": int(head["timestamp"], 16),
             "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rpc": url}
+    if block is not None:
+        meta.update({"blockHash": head["hash"], "baseFeePerGas": int(head["baseFeePerGas"], 16),
+                     "blockAccessListHash": head.get("blockAccessListHash")})
+    if probes:
+        with gzip.open(os.path.join(out, "probes.json.gz"), "wt") as f:
+            json.dump(probe(probes, tag), f)
     r = rpc(url, "eth_simulateV1", [req, tag])
     with gzip.open(os.path.join(out, "request.json.gz"), "wt") as f:
         json.dump({"jsonrpc": "2.0", "id": 1, "method": "eth_simulateV1", "params": [req, tag], "meta": meta}, f)
@@ -162,7 +281,7 @@ def check(d):
         rebuilt = f.read()
     os.remove(os.path.join(tmp, "summary.tsv"))
     os.rmdir(tmp)
-    problems = []
+    problems = check_probes(d, q["meta"]) + check_targets(d, q)
     if rebuilt != stored:
         problems.append("summary.tsv differs from the one rebuilt from the saved response")
     if want is None:
@@ -196,6 +315,9 @@ def main():
     ap.add_argument("--rpc")
     ap.add_argument("--out")
     ap.add_argument("--check")
+    ap.add_argument("--block", type=int, help="pin the live run to this block number")
+    ap.add_argument("--probe", action="append", default=[], help="another RPC that reads the pinned block")
+    ap.add_argument("--targets", help="read the create targets of the saved run in DIR (needs --rpc)")
     ap.add_argument("--resummarize", help="rewrite DIR/summary.tsv from its saved response")
     a = ap.parse_args()
     if a.resummarize:
@@ -203,9 +325,17 @@ def main():
         return 0
     if a.check:
         return check(a.check)
+    if a.targets:
+        if not a.rpc:
+            ap.error("--targets needs --rpc")
+        return read_targets(a.targets, a.rpc)
     if not (a.rpc and a.out):
         ap.error("--rpc and --out, or --check")
-    return live(a.rpc, a.out)
+    if a.probe and a.block is None:
+        ap.error("--probe needs --block")
+    if a.block is not None and len(set(a.probe)) < MIN_PROBES:
+        ap.error(f"--block needs --probe on {MIN_PROBES} distinct endpoints")
+    return live(a.rpc, a.out, a.block, a.probe)
 
 
 if __name__ == "__main__":

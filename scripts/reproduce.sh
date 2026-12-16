@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Offline reproduction of every committed number: fixture checks, the full forge suite (unit, invariant, liveness
-# matrix, real legs), the invariant reach summary, the planted-bug harness, and the offline check of the saved
-# Sepolia and mainnet simulations against a fresh export of the transactions. Compares the regenerated tables with
-# results/. Exit 0 only when everything matches.
+# matrix, real legs), the invariant reach summary, the planted-bug harness, the offline check of the saved
+# Sepolia, Hoodi and mainnet simulations against a fresh export of the transactions, the RESULTS.md gas table against
+# those runs, and the planted changes to the saved Hoodi run. Compares the regenerated tables with results/. Exit 0
+# only when everything matches.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export SKIP_DOTENV=1
@@ -24,8 +25,15 @@ if ! python3 -I scripts/plants.py | tee runs/logs/plants.log; then fail=1; fi
 rm -f runs/sim/calls.txt
 forge script script/ExportSim.s.sol > runs/logs/export-sim.log 2>&1 || { echo "ExportSim failed (runs/logs/export-sim.log)"; exit 1; }
 sha256sum runs/sim/calls.txt
+: > runs/logs/sim-check.log
+for net in sepolia hoodi mainnet; do
+  n=$(ls -d results/sim/*-"$net"/ 2>/dev/null | wc -l)
+  if [ "$n" -ne 1 ]; then echo "results/sim: $n saved runs for $net, expected 1" | tee -a runs/logs/sim-check.log; fail=1; fi
+done
 for d in results/sim/*/; do
   if ! python3 -I scripts/simulate.py --check "$d" | tee -a runs/logs/sim-check.log; then fail=1; fi
 done
+if ! python3 -I scripts/check-sim-table.py | tee -a runs/logs/sim-check.log; then fail=1; fi
+if ! python3 -I scripts/sim-plants.py | tee runs/logs/sim-plants.log; then fail=1; fi
 echo "reproduce: $([ $fail -eq 0 ] && echo all checks pass || echo FAILURES above)"
 exit $fail

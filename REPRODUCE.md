@@ -46,7 +46,9 @@ byte, prints the invariant reach next to the recorded run (its columns move by a
 planted bugs (`scripts/plants.py`: each edit applied, its tests must go red, the file restored and its sha256 checked,
 then the full suite green), exports the 16 simulated transactions again (`forge script script/ExportSim.s.sol`), and
 checks every saved simulation offline against its saved response and that export (`--check` fails when the export is
-missing). It ends with "reproduce: all checks pass" and exit code 0. On a 16-core machine it took 63 s to 209 s across
+missing), requires one saved run for each of Sepolia, Hoodi and mainnet, checks the RESULTS.md gas table and its DERIVED
+values against the three saved runs (`scripts/check-sim-table.py`), and runs 11 planted changes to the saved Hoodi run and the table, each
+of which must turn its check red and be restored by sha256. It ends with "reproduce: all checks pass" and exit code 0. On a 16-core machine it took 63 s to 209 s across
 the recorded passing runs; the longer runs shared the machine with other jobs.
 
 ## 4. The live simulation (read only)
@@ -55,11 +57,23 @@ the recorded passing runs; the longer runs shared the machine with other jobs.
 forge script script/ExportSim.s.sol                                       # writes runs/sim/calls.txt
 python3 -I scripts/simulate.py --rpc https://rpc.sepolia.ethpandaops.io --out runs/sim-sepolia
 SIM_GAS=16777216 python3 -I scripts/simulate.py --rpc https://eth.drpc.org --out runs/sim-mainnet
+python3 -I scripts/simulate.py --rpc https://rpc.hoodi.ethpandaops.io --out runs/sim-hoodi --block <recent block> \
+  --probe https://rpc.hoodi.ethpandaops.io --probe https://hoodi.drpc.org --probe https://ethereum-hoodi-rpc.publicnode.com
+python3 -I scripts/simulate.py --targets runs/sim-hoodi --rpc https://rpc.hoodi.ethpandaops.io  # reads the create targets
 python3 -I scripts/simulate.py --check results/sim/20261215T0402Z-sepolia  # offline: saved response and runs/sim/calls.txt
+python3 -I scripts/check-sim-table.py                                      # offline: RESULTS.md table against results/sim/
 ```
 
+`--block` pins the whole run to one block (the saved Hoodi run used block 4,221,745); each `--probe` reads that block on
+another endpoint and saves request and response in `probes.json.gz` (`--block` needs `--probe` on 3 distinct endpoints),
+and `--check` then requires that file for a pinned run, probes from at least 3 distinct endpoints, and every probe
+returning the pinned block's hash and `blockAccessListHash`. `--targets` reads balance, nonce and code of each address
+the run's creates deploy to (computed with `cast compute-address`) at the run's block and saves requests and responses in
+`create-targets.json.gz`; `--check` requires that file for Sepolia and Hoodi runs and every read empty.
+
 One `eth_simulateV1` call each; nothing is signed or sent. The request is about 1.6 MB (1,582,611 B as sent for the
-saved Sepolia run); on 2026-12-15 the two endpoints above accepted it (publicnode's Sepolia and Hoodi endpoints
+saved Sepolia run and for the saved Hoodi run); on 2026-12-15 the Sepolia and mainnet endpoints above accepted it, and
+on 2026-12-16 `https://rpc.hoodi.ethpandaops.io` accepted the Hoodi request (publicnode's Sepolia and Hoodi endpoints
 answered HTTP 503 to the 1.6 MB replay requests of eth-verifier-costs,
 [`REPRODUCE.md`](https://github.com/hisoka-io/eth-verifier-costs/blob/bbcf4ae47ab5f8ac794617bbb913edb48c31648f/REPRODUCE.md)).
 Gas of the verifier calls is deterministic for these inputs; a live chain's base fee does not enter `gasUsed`.
